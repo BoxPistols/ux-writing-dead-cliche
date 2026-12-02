@@ -22,9 +22,24 @@ function hook(input) {
 
 test('一覧の書式: 言い換えと除外とコメントを読む', () => {
   assert.deepEqual(parseWords('版 → バージョン (除外: 日本語版 版画)\n# x\n\n架空語 # 理由\n'), [
-    { word: '版', instead: 'バージョン', except: ['日本語版', '版画'] },
-    { word: '架空語', instead: '', except: [] },
+    { word: '版', instead: 'バージョン', except: ['日本語版', '版画'], alone: false },
+    { word: '架空語', instead: '', except: [], alone: false },
   ]);
+});
+
+test('一覧の書式: (単体) と (除外: …) はどちらの順でも読む', () => {
+  assert.deepEqual(parseWords('帯 → バー (単体)\n帯 → バー (単体) (除外: 帯グラフ)\n帯 (除外: 帯グラフ)（単体）'), [
+    { word: '帯', instead: 'バー', except: [], alone: true },
+    { word: '帯', instead: 'バー', except: ['帯グラフ'], alone: true },
+    { word: '帯', instead: '', except: ['帯グラフ'], alone: true },
+  ]);
+});
+
+test('単体の語は、漢字の熟語の一部なら数えない', () => {
+  const rules = wordRules(parseWords('帯 → バー (単体)'));
+  const text = '画面下の帯。携帯幅。帯域。時間帯。着物の帯を締める。';
+  const hits = check(text, rules).map((v) => v.index);
+  assert.deepEqual(hits, [text.indexOf('帯'), text.lastIndexOf('帯')]);
 });
 
 test('除外語の中の語だけを外す (語の前後どちらにあっても)', () => {

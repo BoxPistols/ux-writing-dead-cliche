@@ -3,6 +3,8 @@
 //   語
 //   語 → 言い換え
 //   語 → 言い換え (除外: 日本語版 英語版)
+//   語 → 言い換え (単体)          漢字の熟語の一部 (携帯・帯域) は数えない
+//   語 → 言い換え (単体) (除外: …) 両方を指定できる
 //   # から後はコメント
 // 一覧はClaude Codeのフックでだけ使う。check・CI・リリースの自己検査に混ぜると、
 // 公開辞書の判定が端末ごとに変わってしまうため。
@@ -24,21 +26,28 @@ export function parseWords(text) {
     let line = raw.replace(/#.*$/, '').trim();
     if (!line) continue;
     let except = [];
-    const ex = line.match(/[（(]\s*除外\s*[:：]\s*([^)）]*)[)）]\s*$/);
-    if (ex) {
-      except = ex[1].split(/[\s、,]+/).filter(Boolean);
-      line = line.slice(0, ex.index).trim();
+    let alone = false;
+    // 末尾の括弧を1つずつ外す。(単体) と (除外: …) はどちらの順でも書ける
+    for (let m; (m = line.match(/[（(]([^()（）]*)[)）]\s*$/)); ) {
+      const body = m[1].trim();
+      const ex = body.match(/^除外\s*[:：]\s*(.*)$/);
+      if (ex) except = ex[1].split(/[\s、,]+/).filter(Boolean);
+      else if (body === '単体') alone = true;
+      else break;
+      line = line.slice(0, m.index).trim();
     }
     const [word, instead] = line.split(/\s*(?:→|->)\s*/);
     if (!word) continue;
-    out.push({ word, instead: instead || '', except });
+    out.push({ word, instead: instead || '', except, alone });
   }
   return out;
 }
 
 // 除外語の中に現れた語だけを外す。除外語の中での語の位置に合わせ、
 // 前側は後読み、後ろ側はその中の先読みで確かめる
-function patternFor({ word, except }) {
+// 単体の語は、前後が漢字なら熟語の一部とみなして外す。1文字の語 (帯) を禁じても、
+// 意味の違う熟語 (携帯・帯域・世帯) まで止めないため
+function patternFor({ word, except, alone }) {
   const guards = [];
   for (const e of except) {
     let at = e.indexOf(word);
@@ -49,6 +58,7 @@ function patternFor({ word, except }) {
       at = e.indexOf(word, at + 1);
     }
   }
+  if (alone) return `${guards.join('')}(?<!\\p{Script=Han})${escapeRegExp(word)}(?!\\p{Script=Han})`;
   return guards.join('') + escapeRegExp(word);
 }
 
