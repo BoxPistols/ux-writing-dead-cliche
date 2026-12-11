@@ -122,7 +122,8 @@
 
 - id: formatting/jp-en-space
   severity: error
-  pattern: '([ぁ-んァ-ヶ一-龥々〆ー]) (?!https?://)(?=[A-Za-z0-9])|(?<!https?://\S*)([A-Za-z0-9]) (?=[ぁ-んァ-ヶ一-龥々〆ー])'
+  # 「:::details 題」のような囲みの記法では、名前と題の間のスペースが記法として要る。削ると囲みにならないので、行頭の「:::名前」の直後だけは数えない
+  pattern: '([ぁ-んァ-ヶ一-龥々〆ー]) (?!https?://)(?=[A-Za-z0-9])|(?<!https?://\S*)(?<!^:{3,} ?[A-Za-z0-9-]*)([A-Za-z0-9]) (?=[ぁ-んァ-ヶ一-龥々〆ー])'
   fix: '$1$2'
   why: 日本語と英数字の間の半角スペースは機械生成の書式の癖で、日本語の組版では入れない。
   ask: スペースを削る(fixで自動修正できる)。
@@ -134,6 +135,8 @@
   deny_examples:
     - '参照は https://example.com にあります。'
     - '手順は https://example.com/v2 の節を見てください。'
+    - ':::details クイズ: 正しいものはどれか'
+    - '::: details 補足の説明'
 
 - id: formatting/broken-emphasis
   severity: error

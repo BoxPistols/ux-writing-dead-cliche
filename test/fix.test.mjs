@@ -32,6 +32,16 @@ test('fix はコードフェンス内に触れない', () => {
   assert.match(fixed, /```\n入力して下さい。\n```/, 'コードフェンス内が書き換えられた');
 });
 
+test('囲みの記法の名前と題の間のスペースは、検出もfixもしない', () => {
+  const rule = rules.filter((r) => r.id === 'formatting/jp-en-space');
+  const md = ':::details クイズ: 正しいものはどれか\nClaude Code の設定です。\n:::\n';
+  const found = check(md, rule);
+  assert.equal(found.length, 1, JSON.stringify(found));
+  assert.equal(found[0].line, 2);
+  // スペースを削ると囲みにならず、本文がそのまま出る
+  assert.equal(applyFixes(md, rule).text, ':::details クイズ: 正しいものはどれか\nClaude Codeの設定です。\n:::\n');
+});
+
 test('カスタム辞書: surface は常に読み込まれ、検出される', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dc-'));
   fs.writeFileSync(path.join(dir, 'custom.yml'), `
