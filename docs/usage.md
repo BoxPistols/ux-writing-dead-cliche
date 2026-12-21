@@ -222,7 +222,7 @@ DesktopアプリのCodeモード (Claude Codeセッション) は、このMacの
 
 Codeモードではない通常のチャットにはプラグインの仕組みがないため、claude.aiの
 スキルとして入れます。`npm run build:claude-ai-skill` で生成される
-`dist/dead-cliche-review.zip` (辞書130ルールを同梱) をclaude.aiの
+`dist/dead-cliche-review.zip` (辞書約150ルールを同梱) をclaude.aiの
 設定 → 機能 → スキルからアップロードすると、Desktopのチャットでもクリシェ検出と
 レビュー規律が効きます。決定論的なCLIはチャット内では動かないため、厳密な検査は
 CIかCodeモードに任せる位置付けです。
